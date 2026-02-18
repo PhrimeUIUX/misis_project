@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Click It! Activity</title>
+
+<style>
+/* ✅ LOCAL FONT */
+@font-face {
+  font-family: 'DidactGothicLocal';
+  src: url('./fonts/DidactGothic-Regular.ttf?v=1') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
+html, body, * {
+  font-family: 'DidactGothicLocal', sans-serif;
+}
+
+:root{
+  --orange:#ff8c42;
+  --bg:#fff7ed;
+  --green:#22c55e;
+  --grey:#336bcc;
+}
+
+body{
+  margin:0;
+  background-color: black ;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.container{
+  width:100%;
+  max-width:760px;
+  padding:20px;
+}
+
+.card{
+  position: relative; /* needed for absolute confetti */
+  background:white;
+  border-radius:26px;
+  padding:30px;
+  box-shadow:0 20px 40px rgba(0,0,0,.08);
+  text-align:center;
+  overflow:hidden;   /* prevents image from overflowing */
+}
+
+
+h1{
+  font-size:36px;
+  margin:0;
+  font-weight:700;
+  color:#ea580c;
+}
+
+.subtitle{
+  font-size:22px;
+  margin-bottom:18px;
+  font-weight:600;
+}
+
+.question-number{
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:10px;
+  color:#6b7280;
+}
+
+img{
+  width:100%;
+  height:300px;
+  object-fit: none;
+  border-radius:18px;
+  margin-bottom:22px;
+}
+
+.buttons{
+  display:flex;
+  gap:14px;
+}
+
+button{
+  flex:1;
+  padding:18px;
+  font-size:20px;
+  border:none;
+  border-radius:16px;
+  cursor:pointer;
+  font-weight:700;
+  transition:.2s;
+}
+
+.human{
+  background:var(--grey);
+  color:white;
+}
+.natural{
+  background:var(--green);
+  color:white;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.feedback{
+  font-size:26px;
+  font-weight:700;
+  margin-top:18px;
+  min-height:30px;
+}
+
+.progress{
+  height:12px;
+  background:#d9ffdd;
+  border-radius:999px;
+  margin-bottom:20px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#52fb3c,#5ef916);
+  transition:.3s;
+}
+
+.score-screen{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <img id="confetti" src="./assets/confetti.png" alt="confetti" style="
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:200px;      /* manual width */
+    height:150px;     /* manual height */
+    pointer-events:none;
+    display:none;
+    object-fit: contain;
+    overflow: visible;
+    z-index:10;
+">
+
+
+<div class="card" id="quizCard">
+  
+<h1>Click It!</h1>
+<div class="subtitle">Is it Human-Made or Natural?</div>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="question-number" id="qNum">Question 1 of 5</div>
+
+<!-- ✅ LOCAL IMAGES -->
+<img id="questionImage" src="./assets/1.png" alt="question image">
+
+<div class="buttons">
+<button class="human" onclick="selectAnswer('h')">Human-Made</button>
+<button class="natural" onclick="selectAnswer('n')">Natural</button>
+</div>
+
+<div class="feedback" id="feedback"></div>
+</div>
+
+<div class="card score-screen" id="scoreScreen">
+<h1>Great Job! 🎉</h1>
+<h2 id="scoreText"></h2>
+</div>
+
+</div>
+
+<script>
+const answers=['h','n','h','h','n'];
+let current=0;
+let score=0;
+let locked=false;
+
+const img=document.getElementById("questionImage");
+const feedback=document.getElementById("feedback");
+const progressBar=document.getElementById("progressBar");
+const qNum=document.getElementById("qNum");
+
+function loadQuestion(){
+  locked=false;
+  img.src=`./assets/${current+1}.png`;
+  img.onerror=()=>{img.src="https://via.placeholder.com/600x300?text=Image";};
+  feedback.textContent="";
+  progressBar.style.width=(current/answers.length)*100+"%";
+  qNum.textContent=`Question ${current+1} of ${answers.length}`;
+}
+
+const confetti = document.getElementById("confetti");
+
+function selectAnswer(choice){
+  if(locked) return;
+  locked=true;
+
+  if(choice===answers[current]){
+    feedback.textContent="✅ Correct!";
+    feedback.style.color="green";
+
+    // SHOW CONFETTI
+    confetti.style.display="block";
+    setTimeout(()=>{ confetti.style.display="none"; }, 1000);
+
+    score++;
+  } else {
+    feedback.textContent="❌ Wrong!";
+    feedback.style.color="red";
+  }
+
+  setTimeout(()=>{
+    current++;
+    if(current<answers.length){
+      loadQuestion();
+    }else{
+      showScore();
+    }
+  },1200);
+}
+
+
+function showScore(){
+  document.getElementById("quizCard").style.display="none";
+  document.getElementById("scoreScreen").style.display="block";
+  document.getElementById("scoreText").textContent=`Score: ${score} / ${answers.length}`;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
